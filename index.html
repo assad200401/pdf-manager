@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pro PDF Studio</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 text-gray-800 font-sans min-h-screen flex flex-col">
+
+    <!-- Navbar -->
+    <header class="bg-white border-b border-gray-200 px-6 py-4 flex items-center justify-between sticky top-0 z-50">
+        <div class="flex items-center gap-2">
+            <span class="text-2xl font-black text-red-600">PDF</span>
+            <span class="text-xl font-bold tracking-tight text-gray-800">Studio</span>
+        </div>
+        <span class="text-xs bg-red-100 text-red-700 font-bold px-3 py-1 rounded-full uppercase tracking-wider">All Tools Free</span>
+    </header>
+
+    <main class="flex-grow max-w-7xl mx-auto px-4 py-8 w-full">
+        <!-- Title -->
+        <div class="text-center mb-8">
+            <h1 class="text-3xl font-extrabold text-gray-900">All-in-One PDF Utility Tools</h1>
+            <p class="text-gray-500 mt-2">Fast, high-performance, and secure file processing.</p>
+        </div>
+
+        <!-- Tools Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+
+            <!-- 1. MERGE PDF -->
+            <div class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm hover:shadow-md transition">
+                <div class="text-2xl mb-2">📑</div>
+                <h2 class="text-lg font-bold text-gray-900 mb-1">Merge PDF</h2>
+                <p class="text-xs text-gray-500 mb-4">Combine multiple PDFs into a single file in order.</p>
+                <form id="formMerge" class="space-y-3">
+                    <input type="file" id="mergeFiles" accept=".pdf" multiple class="block w-full text-xs text-gray-500 file:mr-2 file:py-2 file:px-3 file:rounded file:border-0 file:text-xs file:font-semibold file:bg-red-50 file:text-red-700 hover:file:bg-red-100 cursor-pointer">
+                    <button type="button" onclick="executeProcess('formMerge', '/api/merge', 'mergeFiles')" class="w-full bg-gray-900 hover:bg-red-600 text-white font-semibold py-2 px-4 rounded-lg text-sm transition">Merge Files</button>
+                </form>
+            </div>
+
+            <!-- 2. JPG TO PDF -->
+            <div class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm hover:shadow-md transition">
+                <div class="text-2xl mb-2">🖼️</div>
+                <h2 class="text-lg font-bold text-gray-900 mb-1">JPG to PDF</h2>
+                <p class="text-xs text-gray-500 mb-4">Convert one or multiple images into a clean PDF.</p>
+                <form id="formJpgToPdf" class="space-y-3">
+                    <input type="file" id="jpgFiles" accept="image/jpeg,image/png,image/jpg" multiple class="block w-full text-xs text-gray-500 file:mr-2 file:py-2 file:px-3 file:rounded file:border-0 file:text-xs file:font-semibold file:bg-red-50 file:text-red-700 hover:file:bg-red-100 cursor-pointer">
+                    <button type="button" onclick="executeProcess('formJpgToPdf', '/api/jpg-to-pdf', 'jpgFiles', [], 'images')" class="w-full bg-gray-900 hover:bg-red-600 text-white font-semibold py-2 px-4 rounded-lg text-sm transition">Convert to PDF</button>
+                </form>
+            </div>
+
+            <!-- 3. PDF TO JPG -->
+            <div class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm hover:shadow-md transition">
+                <div class="text-2xl mb-2">📸</div>
+                <h2 class="text-lg font-bold text-gray-900 mb-1">PDF to JPG</h2>
+                <p class="text-xs text-gray-500 mb-4">Export all pages into JPGs (Zipped if multiple pages).</p>
+                <form id="formPdfToJpg" class="space-y-3">
+                    <input type="file" id="pdfToJpgFile" accept=".pdf" class="block w-full text-xs text-gray-500 file:mr-2 file:py-2 file:px-3 file:rounded file:border-0 file:text-xs file:font-semibold file:bg-red-50 file:text-red-700 hover:file:bg-red-100 cursor-pointer">
+                    <button type="button" onclick="executeProcess('formPdfToJpg', '/api/pdf-to-jpg', 'pdfToJpgFile', [], 'file')" class="w-full bg-gray-900 hover:bg-red-600 text-white font-semibold py-2 px-4 rounded-lg text-sm transition">Convert to JPG</button>
+                </form>
+            </div>
+
+            <!-- 4. EDIT PDF -->
+            <div class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm hover:shadow-md transition">
+                <div class="text-2xl mb-2">✏️</div>
+                <h2 class="text-lg font-bold text-gray-900 mb-1">Edit / Annotate PDF</h2>
+                <p class="text-xs text-gray-500 mb-4">Add custom header text or watermarks directly to pages.</p>
+                <form id="formEditPdf" class="space-y-3">
+                    <input type="file" id="editFile" accept=".pdf" class="block w-full text-xs text-gray-500 file:mr-2 file:py-2 file:px-3 file:rounded file:border-0 file:text-xs file:font-semibold file:bg-red-50 file:text-red-700 cursor-pointer">
+                    <input type="text" id="editText" placeholder="Text to add (e.g. APPROVED or Confidential)" class="w-full text-xs px-3 py-2 border border-gray-300 rounded focus:ring-1 focus:ring-red-500 focus:outline-none">
+                    <select id="editPos" class="w-full text-xs px-3 py-2 border border-gray-300 rounded">
+                        <option value="top">Add as Header (Top Left)</option>
+                        <option value="center">Add as Watermark (Center)</option>
+                    </select>
+                    <button type="button" onclick="executeProcess('formEditPdf', '/api/edit', 'editFile', [{id: 'editText', name: 'text'}, {id: 'editPos', name: 'position'}], 'file')" class="w-full bg-gray-900 hover:bg-red-600 text-white font-semibold py-2 px-4 rounded-lg text-sm transition">Apply Edit</button>
+                </form>
+            </div>
+
+            <!-- 5. LOCK PDF -->
+            <div class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm hover:shadow-md transition">
+                <div class="text-2xl mb-2">🔒</div>
+                <h2 class="text-lg font-bold text-gray-900 mb-1">Protect / Lock PDF</h2>
+                <p class="text-xs text-gray-500 mb-4">Encrypt your PDF with standard strong password security.</p>
+                <form id="formLockPdf" class="space-y-3">
+                    <input type="file" id="lockFile" accept=".pdf" class="block w-full text-xs text-gray-500 file:mr-2 file:py-2 file:px-3 file:rounded file:border-0 file:text-xs file:font-semibold file:bg-red-50 file:text-red-700 cursor-pointer">
+                    <input type="password" id="lockPassword" placeholder="Set password" class="w-full text-xs px-3 py-2 border border-gray-300 rounded focus:ring-1 focus:ring-red-500 focus:outline-none">
+                    <button type="button" onclick="executeProcess('formLockPdf', '/api/lock', 'lockFile', [{id: 'lockPassword', name: 'password'}], 'file')" class="w-full bg-gray-900 hover:bg-red-600 text-white font-semibold py-2 px-4 rounded-lg text-sm transition">Protect PDF</button>
+                </form>
+            </div>
+
+            <!-- 6. UNLOCK PDF -->
+            <div class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm hover:shadow-md transition">
+                <div class="text-2xl mb-2">🔓</div>
+                <h2 class="text-lg font-bold text-gray-900 mb-1">Unlock PDF</h2>
+                <p class="text-xs text-gray-500 mb-4">Remove password security permanently from a PDF.</p>
+                <form id="formUnlockPdf" class="space-y-3">
+                    <input type="file" id="unlockFile" accept=".pdf" class="block w-full text-xs text-gray-500 file:mr-2 file:py-2 file:px-3 file:rounded file:border-0 file:text-xs file:font-semibold file:bg-red-50 file:text-red-700 cursor-pointer">
+                    <input type="password" id="unlockPassword" placeholder="Current password" class="w-full text-xs px-3 py-2 border border-gray-300 rounded focus:ring-1 focus:ring-red-500 focus:outline-none">
+                    <button type="button" onclick="executeProcess('formUnlockPdf', '/api/unlock', 'unlockFile', [{id: 'unlockPassword', name: 'password'}], 'file')" class="w-full bg-gray-900 hover:bg-red-600 text-white font-semibold py-2 px-4 rounded-lg text-sm transition">Unlock PDF</button>
+                </form>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Global Progress/Loading Modal -->
+    <div id="loaderModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+        <div class="bg-white p-6 rounded-xl shadow-xl flex flex-col items-center gap-3">
+            <div class="w-8 h-8 border-4 border-red-500 border-t-transparent rounded-full animate-spin"></div>
+            <span class="text-sm font-semibold text-gray-700">Processing file...</span>
+        </div>
+    </div>
+
+    <!-- Frontend Handler Script -->
+    <script>
+        async function executeProcess(formId, endpoint, fileInputId, extraFields = [], fileFieldParam = 'files') {
+            const fileInput = document.getElementById(fileInputId);
+            const modal = document.getElementById('loaderModal');
+
+            if (!fileInput.files || fileInput.files.length === 0) {
+                alert("Please select the required file(s) first.");
+                return;
+            }
+
+            const formData = new FormData();
+            
+            // Append files
+            if (fileInput.multiple) {
+                for (let i = 0; i < fileInput.files.length; i++) {
+                    formData.append(fileFieldParam, fileInput.files[i]);
+                }
+            } else {
+                formData.append(fileFieldParam, fileInput.files[0]);
+            }
+
+            // Append extra fields (passwords, text inputs, etc.)
+            for (let field of extraFields) {
+                const val = document.getElementById(field.id).value;
+                if (!val) {
+                    alert(`Please fill in the ${field.name} field.`);
+                    return;
+                }
+                formData.append(field.name, val);
+            }
+
+            // Show Loading Indicator
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+
+            try {
+                const response = await fetch(endpoint, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (response.ok) {
+                    const blob = await response.blob();
+                    const downloadUrl = window.URL.createObjectURL(blob);
+                    const link = document.createElement("a");
+                    link.href = downloadUrl;
+
+                    // Parse filename from Content-Disposition header if available
+                    const disposition = response.headers.get('Content-Disposition');
+                    let filename = "processed_file";
+                    if (disposition && disposition.indexOf('attachment') !== -1) {
+                        const matches = /filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/.exec(disposition);
+                        if (matches != null && matches[1]) {
+                            filename = matches[1].replace(/['"]/g, '');
+                        }
+                    }
+                    link.download = filename;
+                    document.body.appendChild(link);
+                    link.click();
+                    link.remove();
+                    document.getElementById(formId).reset();
+                } else {
+                    const errData = await response.json();
+                    alert("Error: " + (errData.error || "An error occurred during processing."));
+                }
+            } catch (err) {
+                alert("Network error: " + err.message);
+            } finally {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        }
+    </script>
+</body>
+</html>
